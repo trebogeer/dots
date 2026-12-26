@@ -264,7 +264,7 @@ exec_always --no-startup-id ~/.i3/scripts/tray-apps.py
 # finds out, if available)
 bar {
 #	output primary
-        status_command /home/dimav/.i3/scripts/i3stat
+        status_command ~/.i3/scripts/i3stat
 #        status_command i3status
 	tray_output primary
 #	output HDMI1
