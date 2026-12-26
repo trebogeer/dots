@@ -1,12 +1,15 @@
 #!/bin/sh
 
-# Two-monitor layout: external monitor on the left (primary),
-# internal panel on the right.
+# Two-monitor layout: external monitor on the left, internal panel
+# on the right.  The internal panel stays the RandR primary output:
+# i3bar puts the tray on the primary output, so this keeps the tray
+# on the laptop instead of moving it to the external monitor every
+# time it is plugged in.
 #
 # Output names differ per machine (LVDS-1/HDMI-1 on older
 # laptops, eDP-1/HDMI-1 or eDP-1/DP-1 on newer ones), so they are
 # read from xrandr instead of being hardcoded.  Called by
-# ~/.i3/scripts/i3stat when two outputs are connected.
+# ~/.i3/scripts/monitors when two or more outputs are connected.
 
 INT=""
 EXT=""
@@ -23,5 +26,15 @@ done
 
 [ -n "$INT" ] && [ "$INT" != "$EXT" ] || exit 1
 
-xrandr --output "$EXT" --primary --auto --pos 0x0 \
-       --output "$INT" --auto --right-of "$EXT"
+# Turn off outputs that are not part of this layout, including
+# disconnected ones: a just-unplugged monitor can keep its CRTC (and
+# thus an active RandR monitor) until it is explicitly turned off.
+for o in $(xrandr -q | awk '/^[^ ]/ && $1 != "Screen" {print $1}'); do
+    case $o in
+        "$EXT"|"$INT") ;;
+        *) xrandr --output "$o" --off ;;
+    esac
+done
+
+xrandr --output "$EXT" --auto --pos 0x0 \
+       --output "$INT" --primary --auto --right-of "$EXT"

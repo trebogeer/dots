@@ -67,6 +67,14 @@ bindcode Shift+Ctrl+46 exec i3lock -i ~/.i3/ak47-181456.png -t
 # start dmenu (a program launcher)
 bindsym $mod+d exec dmenu_run
 
+# volume keys (PipeWire/WirePlumber)
+bindsym XF86AudioRaiseVolume exec --no-startup-id wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+
+bindsym XF86AudioLowerVolume exec --no-startup-id wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+bindsym XF86AudioMute exec --no-startup-id wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+
+# swap the two monitors between left and right
+bindsym $mod+p exec --no-startup-id ~/.i3/scripts/swapmon
+
 # change focus
 #bindsym $mod+j focus left
 #bindsym $mod+k focus down
@@ -247,7 +255,8 @@ exec_always --no-startup-id ~/.i3/scripts/monitors
 
 #exec gnome-keyring-daemon --components keyring,ssh,pkcs11 &
 #exec gnome-screensaver &
-#exec nm-applet &
+exec --no-startup-id nm-applet
+exec_always --no-startup-id ~/.i3/scripts/tray-apps.py
 #exec gnome-sound-applet &
 #exec synergy &
 
@@ -255,8 +264,8 @@ exec_always --no-startup-id ~/.i3/scripts/monitors
 # finds out, if available)
 bar {
 #	output primary
-        status_command ~/.i3/scripts/i3stat
+        status_command /home/dimav/.i3/scripts/i3stat
 #        status_command i3status
-#	tray_output primary
+	tray_output primary
 #	output HDMI1
 }

@@ -17,8 +17,11 @@ done
 [ -n "$INT" ] || INT=$FIRST
 [ -n "$INT" ] || exit 1
 
-for o in $(xrandr -q | awk '/ connected/{print $1}'); do
+# Disable every other output, including disconnected ones: a
+# monitor that was just unplugged can keep its CRTC (and thus an
+# active RandR monitor) until it is explicitly turned off.
+for o in $(xrandr -q | awk '/^[^ ]/ && $1 != "Screen" {print $1}'); do
     [ "$o" = "$INT" ] || xrandr --output "$o" --off
 done
 
-xrandr --output "$INT" --primary --auto
+xrandr --output "$INT" --primary --auto --pos 0x0

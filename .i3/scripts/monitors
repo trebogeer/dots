@@ -26,12 +26,39 @@ signature() {
     xrandr -q | awk '/ connected/{print $1}' | sort | tr '\n' ' '
 }
 
+# Print the name of the focused workspace, or nothing when i3 is
+# not reachable (for example while it restarts).
+focused_workspace() {
+    i3-msg -t get_workspaces 2>/dev/null | python3 -c '
+import json, sys
+try:
+    workspaces = json.load(sys.stdin)
+except ValueError:
+    sys.exit(0)
+for workspace in workspaces:
+    if workspace.get("focused"):
+        print(workspace["name"])
+        break
+'
+}
+
 apply_layout() {
+    # When an output appears, i3 creates a workspace on it and gives
+    # it the focus, which yanks the user away from the window they
+    # were using.  Remember the focused workspace and go back to it
+    # once the layout has been applied.
+    focused=$(focused_workspace)
+
     case "$(signature | wc -w)" in
         0) ;;
         1) "$LAYOUT_ONE" ;;
         *) "$LAYOUT_MANY" ;;
     esac
+
+    if [ -n "$focused" ]; then
+        sleep 0.2
+        i3-msg "workspace --no-auto-back-and-forth \"$focused\"" >/dev/null 2>&1
+    fi
 }
 
 # One instance per session.
@@ -46,7 +73,10 @@ last=$(signature)
 
 apply_layout
 
-i3-msg -t subscribe -m '["output"]' | while read -r event; do
+# Close the lock file descriptor for the subscriber: otherwise it
+# inherits the lock and keeps it after this script dies, which would
+# stop a later instance from starting.
+i3-msg -t subscribe -m '["output"]' 9>&- | while read -r event; do
 
     # Give the driver a moment to finish the mode change: one
     # hotplug produces more than one event.
