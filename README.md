@@ -12,6 +12,7 @@ urxvt (managed through `urxvtd`), i3status, dmenu and vim.
 | `.i3/scripts/` | `~/.i3/scripts/` | helper scripts |
 | `.i3/ak47-181456.png` | `~/.i3/` | wallpaper and lock screen |
 | `.Xdefaults` | `~/.Xdefaults` | urxvt resources (font, colors, transparency, geometry) |
+| `.bashrc` | `~/.bashrc` | bash prompt (green `user@host` in urxvt) and aliases |
 | `.xinitrc` | `~/.xinitrc` | X session startup |
 | `.vimrc` | `~/.vimrc` | vim + Vundle |
 | `.config/systemd/user/urxvtd.service` | same | urxvt daemon |
@@ -39,7 +40,7 @@ git clone git@github.com:trebogeer/dots.git ~/dots
 
 sudo ~/dots/.i3/scripts/bootstrap_new
 
-cp -r ~/dots/.i3 ~/dots/.config ~/dots/.Xdefaults ~/dots/.xinitrc ~/
+cp -r ~/dots/.i3 ~/dots/.config ~/dots/.Xdefaults ~/dots/.xinitrc ~/dots/.bashrc ~/
 
 sudo ~/.i3/scripts/machine_setup
 ```
