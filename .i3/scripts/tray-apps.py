@@ -35,6 +35,12 @@ APPS = [
         "cmd": [os.path.join(HOME, "thinkorswim/thinkorswim")],
         "wm_class": "(?i)thinkorswim",
     },
+    {
+        "name": "intellij-idea",
+        "icon": os.path.join(HOME, ".local/share/JetBrains/Toolbox/apps/intellij-idea/bin/idea.png"),
+        "cmd": [os.path.join(HOME, ".local/bin/idea")],
+        "wm_class": "(?i)jetbrains-idea",
+    },
 ]
 
 
