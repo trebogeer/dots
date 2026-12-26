@@ -16,6 +16,7 @@ from gi.repository import Gtk, GdkPixbuf
 import os
 import signal
 import subprocess
+import sys
 import time
 
 HOME = os.path.expanduser("~")
@@ -56,12 +57,29 @@ def is_running(app):
 
 def launch_or_focus(app):
     if not is_running(app):
-        subprocess.Popen(app["cmd"], env=env(), start_new_session=True,
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        cmd = app["cmd"]
+        exe = cmd[0]
+        if not os.path.exists(exe):
+            print(f"tray-apps: not launching {app['name']}: command not found: {exe}", file=sys.stderr)
+            return
+        try:
+            subprocess.Popen(cmd, env=env(), start_new_session=True,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError as e:
+            print(f"tray-apps: failed to launch {app['name']}: {e}", file=sys.stderr)
 
 
 def make_icon(app):
-    pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_size(app["icon"], 24, 24)
+    icon_path = app["icon"]
+    if not os.path.exists(icon_path):
+        print(f"tray-apps: skipping {app['name']}: icon not found: {icon_path}", file=sys.stderr)
+        return None
+    try:
+        pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_size(icon_path, 24, 24)
+    except Exception as e:
+        print(f"tray-apps: skipping {app['name']}: could not load icon: {e}", file=sys.stderr)
+        return None
+
     icon = Gtk.StatusIcon()
     icon.set_from_pixbuf(pixbuf)
     icon.set_tooltip_text(f"{app['name']} — click to launch/focus")
@@ -170,7 +188,10 @@ def main():
     kill_previous()
     time.sleep(2)  # wait for i3bar to claim the tray selection
     redock_orphan_icons()
-    icons = [make_icon(app) for app in APPS]
+    icons = [icon for icon in (make_icon(app) for app in APPS) if icon is not None]
+    if not icons:
+        print("tray-apps: no tray apps found, exiting", file=sys.stderr)
+        return
     Gtk.main()
 
 
