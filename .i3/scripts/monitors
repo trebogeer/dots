@@ -76,7 +76,7 @@ apply_layout
 # Close the lock file descriptor for the subscriber: otherwise it
 # inherits the lock and keeps it after this script dies, which would
 # stop a later instance from starting.
-i3-msg -t subscribe -m '["output"]' 9>&- | while read -r event; do
+i3-msg -t subscribe -m '["output"]' 9>&- | while read -r _; do
 
     # Give the driver a moment to finish the mode change: one
     # hotplug produces more than one event.
