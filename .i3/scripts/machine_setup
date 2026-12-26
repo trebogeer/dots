@@ -19,6 +19,9 @@ set -e
 #       nm-applet autostart and "tray_output primary" (only when
 #       NetworkManager is in use)
 #
+#   ~/.bashrc
+#       colored prompt for urxvt (TERM=rxvt-unicode)
+#
 #   netplan
 #       "renderer: NetworkManager" drop-in so that
 #       NetworkManager owns the interfaces
@@ -346,6 +349,38 @@ else
     run sed -i \
         's/^[[:space:]]*tray_output primary/#\ttray_output primary/' \
         "$I3CONF"
+
+fi
+
+# ------------------------------------------------------------
+# bash: colored prompt in urxvt
+#
+# Ubuntu's default .bashrc only enables color_prompt for
+# xterm-color/*-256color, but urxvt sets TERM=rxvt-unicode.
+# Adding rxvt-unicode* to that case line keeps the distro's
+# .bashrc (and any local edits) intact.
+# ------------------------------------------------------------
+
+BASHRC="$REAL_HOME/.bashrc"
+
+if [ -f "$BASHRC" ]; then
+
+    if grep -q 'rxvt-unicode\*' "$BASHRC"; then
+
+        echo "==> Colored prompt already enabled in .bashrc."
+
+    else
+
+        echo "==> Enabling colored prompt in .bashrc for urxvt..."
+
+        run sed -i \
+            's/^\([[:space:]]*\)xterm-color|\*-256color)/\1xterm-color|rxvt-unicode*|*-256color)/' \
+            "$BASHRC"
+
+        # sed -i replaces the file, so root owns it afterwards.
+        run chown "$REAL_USER:$REAL_GROUP" "$BASHRC"
+
+    fi
 
 fi
 
